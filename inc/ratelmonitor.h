@@ -11,6 +11,7 @@ typedef struct ratelmonitor_gpu_s ratelmonitor_gpu_t;
 #include "ratelmonitor_gpu_metrics.h"
 #include "ratelmonitor_gpu_sysfs.h"
 #include "ratelmonitor_sampling.h"
+#include "ratelmonitor_daemon.h"
 
 struct ratelmonitor_gpu_s {
     ratelmonitor_dbdf_t dbdf;

@@ -37,13 +37,13 @@ static ratelmonitor_status_t initialize_paths(void)
     int n;
 
     n = snprintf(clients_lock_path, sizeof(clients_lock_path),
-                 "%s_%u.clients.lock", base, uid);
+                 "%s.%u.clients.lock", base, uid);
 
     if (n < 0 || n >= (int)sizeof(clients_lock_path))
         return RATELMONITOR_STATUS_WRITE_FAILED;
 
     n = snprintf(worker_lock_path, sizeof(worker_lock_path),
-                 "%s_%u.worker.lock", base, uid);
+                 "%s.%u.worker.lock", base, uid);
 
     if (n < 0 || n >= (int)sizeof(worker_lock_path))
         return RATELMONITOR_STATUS_WRITE_FAILED;
@@ -128,16 +128,23 @@ static void *monitor_clients(void *uarg)
         _exit(EXIT_FAILURE);
 
 
-    if (flock(fd, LOCK_EX) == 0) {
+    if (flock(fd, LOCK_EX) != 0) {
+        fprintf(stderr, "ratelmonitor daemon failed to acquire client lock: %s\n", strerror(errno));
         close(fd);
-
-        // No clients remain.
-        if (on_exit_data && on_exit_data->on_exit) {
-            on_exit_data->on_exit(on_exit_data->user_data);
-            free(on_exit_data);
-        }
+        return NULL;
     }
 
+    // No clients remain.
+    if (on_exit_data && on_exit_data->on_exit) {
+        on_exit_data->on_exit(on_exit_data->user_data);
+        free(on_exit_data);
+    }
+
+    if (pwrite(fd, "1", 1, 0) != 1) {
+        fprintf(stderr, "ratelmonitor daemon failed to write client lock: %s\n", strerror(errno));
+    }
+
+    close(fd);
     return NULL;
 }
 
@@ -232,6 +239,9 @@ ratelmonitor_status_t ratelmonitor_daemon_start(
         }
 
         if (pid == 0) {
+            if (pwrite(client_lock_fd, "0", 1, 0) != 1) {
+                fprintf(stderr, "ratelmonitor daemon failed to write client lock: %s\n", strerror(errno));
+            }
             close_lock_file(client_lock_fd);
             client_lock_fd = -1;
             /*

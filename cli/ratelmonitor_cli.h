@@ -74,22 +74,22 @@ static void print_gpu_header(const ratelmonitor_gpu_t *gpu)
 }
 
 /* Render a generic utilization row. */
-static void print_usage_row(
-    const char *label,
-    double percentage,
-    int bar_percentage)
-{
-    const char *color = get_usage_color(bar_percentage);
+// static void print_usage_row(
+//     const char *label,
+//     double percentage,
+//     int bar_percentage)
+// {
+//     const char *color = get_usage_color(bar_percentage);
 
-    printf("%s|%s  %-12s", COLOR_BLUE, COLOR_RESET, label);
-    print_progress_bar(bar_percentage, color);
+//     printf("%s|%s  %-12s", COLOR_BLUE, COLOR_RESET, label);
+//     print_progress_bar(bar_percentage, color);
 
-    printf(" %5.1f%%%s %s|%s\n",
-           percentage,
-           COLOR_BLUE,
-           "", /* Reserved for row-specific spacing. */
-           COLOR_RESET);
-}
+//     printf(" %5.1f%%%s %s|%s\n",
+//            percentage,
+//            COLOR_BLUE,
+//            "", /* Reserved for row-specific spacing. */
+//            COLOR_RESET);
+// }
 
 /* Render a GPU usage row. */
 static void print_gpu_usage_row(int usage)

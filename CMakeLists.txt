@@ -15,9 +15,9 @@ add_library(ratelmonitor
     src/ratelmonitor_drm.c
     src/ratelmonitor_kfd.c
     src/ratelmonitor_sampling.c
+    src/ratelmonitor_daemon.c
     src/metrics/ratelmonitor_gpu_metrics.c
     src/metrics/ratelmonitor_gpu_sysfs.c
-    src/daemon/ratelmonitor_daemon.c
 )
 
 target_include_directories(ratelmonitor
@@ -56,6 +56,10 @@ set(EMBEDDED_OBJECT
 
 add_custom_command(
     OUTPUT ${EMBEDDED_OBJECT}
+
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:ratelmonitor_preload>
+            ${CMAKE_CURRENT_BINARY_DIR}/$<TARGET_FILE_NAME:ratelmonitor_preload>
 
     COMMAND ${CMAKE_LINKER}
             -r

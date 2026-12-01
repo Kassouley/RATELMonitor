@@ -82,6 +82,11 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
 
     CALL_STOP(ratelmonitor_find_kfd_node_id_by_dbdf(&gpu.dbdf, &gpu.node_id), {});
 
+    if (gpu.node_id == (uint32_t)-1) {
+        fprintf(stderr, "warning: cannot find KFD node ID for %s\n", d_name);
+        return RATELMONITOR_STATUS_CONTINUE;
+    }
+
     CALL_STOP(ratelmonitor_get_kfd_node_path(gpu.node_id, gpu.kdf_path), {});
 
     CALL_TRY(ratelmonitor_open_gpu_metrics(&gpu.gpu_metrics, gpu.device_path), {
@@ -107,7 +112,6 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
     CALL_TRY(ratelmonitor_read_vram_total(gpu.device_path, &gpu.vram_total), {
         fprintf(stderr, "warning: cannot read vram total for %s\n", d_name);
     });
-
 
     CALL_STOP(append_gpu(list, &gpu), {
         fprintf(stderr, "error: cannot append GPU for %s: %s\n", d_name, strerror(errno));

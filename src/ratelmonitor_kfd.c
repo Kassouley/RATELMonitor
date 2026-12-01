@@ -91,15 +91,16 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
     MAKE_PATH(properties_path, sizeof(properties_path), node_path, "properties", "%s");
 
     uint32_t candidate_location;
+    uint32_t candidate_domain;
     if (ratelmonitor_read_kfd_location_id(properties_path, &candidate_location) == RATELMONITOR_STATUS_SUCCESS
         && candidate_location == location_id
-        && ratelmonitor_read_kfd_domain(properties_path, &domain) == RATELMONITOR_STATUS_SUCCESS
-        && domain == search->domain) 
+        && ratelmonitor_read_kfd_domain(properties_path, &candidate_domain) == RATELMONITOR_STATUS_SUCCESS
+        && candidate_domain == domain) 
     {
         *search->node_id = candidate_node;
         return RATELMONITOR_STATUS_SUCCESS;
     }
-    return RATELMONITOR_STATUS_NOT_FOUND;
+    return RATELMONITOR_STATUS_CONTINUE;
 }
 
 ratelmonitor_status_t ratelmonitor_find_kfd_node_id_by_dbdf(ratelmonitor_dbdf_t *dbdf, uint32_t *node_id)
@@ -108,6 +109,8 @@ ratelmonitor_status_t ratelmonitor_find_kfd_node_id_by_dbdf(ratelmonitor_dbdf_t 
         return RATELMONITOR_STATUS_INVALID_PTR;
 
     uint32_t location_id = ratelmonitor_get_location_id_from_dbdf(dbdf);
+    
+    *node_id = (uint32_t)-1;
 
     struct kfd_search_arg_t arg = {
         .location_id = location_id,

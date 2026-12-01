@@ -46,7 +46,7 @@ static ratelmonitor_status_t append_gpu(ratelmonitor_gpu_list_t *list, const rat
 
 #define CALL_TRY(call, on_error) do { \
     ratelmonitor_status_t s = call; \
-    if (s != RATELMONITOR_STATUS_SUCCESS) { on_error; } \
+    if (s != RATELMONITOR_STATUS_SUCCESS) { on_error; fprintf(stderr, "error: %s\n", ratelmonitor_status_string(s)); } \
 } while(0)
 
 #define CALL_STOP(call, on_error) do { \
@@ -100,27 +100,24 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
         fprintf(stderr, "warning: cannot open vram_used for %s\n", d_name);
     });
 
-    CALL_TRY(ratelmonitor_open_gpu_sysfs(&gpu.power_avg, gpu.device_path, "hwmon/hwmon1/power1_average"), {
-        fprintf(stderr, "warning: cannot open power_avg for %s\n", d_name);
-    });
 
     CALL_TRY(ratelmonitor_gpu_sysfs_orc(gpu.device_path, "mem_info_vram_total", buffer, &read), {
         fprintf(stderr, "warning: cannot read vram total for %s\n", d_name);
     });
 
-    gpu.vram_total = -1;
-    if (read != 0) {
-        gpu.vram_total = strtoll((const char*)buffer, NULL, 10);
-    }
 
-    CALL_TRY(ratelmonitor_gpu_sysfs_orc(gpu.device_path, "hwmon/hwmon1/power1_cap", buffer, &read), {
+    CALL_TRY(ratelmonitor_open_power_usage(&gpu.power_avg, gpu.device_path), {
+        fprintf(stderr, "warning: cannot open power usage for %s\n", d_name);
+    });
+
+    CALL_TRY(ratelmonitor_read_power_cap(gpu.device_path, &gpu.power_cap), {
         fprintf(stderr, "warning: cannot read power cap for %s\n", d_name);
     });
 
-    gpu.power_cap = -1;
-    if (read != 0) {
-        gpu.power_cap =  strtoll((const char*)buffer, NULL, 10) / 1000000; // convert from uW to W
-    }
+    CALL_TRY(ratelmonitor_read_vram_total(gpu.device_path, &gpu.vram_total), {
+        fprintf(stderr, "warning: cannot read vram total for %s\n", d_name);
+    });
+
 
     CALL_STOP(append_gpu(list, &gpu), {
         fprintf(stderr, "error: cannot append GPU for %s: %s\n", d_name, strerror(errno));

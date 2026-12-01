@@ -1,10 +1,6 @@
 #ifndef RATELMONITOR_UTILS_H
 #define RATELMONITOR_UTILS_H
 
-#ifndef _GNU_SOURCE
-#define _GNU_SOURCE
-#endif
-
 #define DRM_CLASS_PATH "/sys/class/drm"
 #define KFD_NODES_PATH "/sys/class/kfd/kfd/topology/nodes"
 #define AMD_VENDOR_ID  "0x1002"
@@ -47,6 +43,13 @@ typedef enum {
     } \
 } while(0)
 
+#define RATELMONITOR_TRY(call) do { \
+    ratelmonitor_status_t status = (call); \
+    if (status != RATELMONITOR_STATUS_SUCCESS) { \
+        fprintf(stderr, "Error: %s failed with status %d\n", #call, status); \
+        return status; \
+    } \
+} while(0)
 
 static inline ratelmonitor_status_t for_each_entry_in_dir(const char *path, int type, ratelmonitor_status_t (*func)(const char *name, void *arg), void *arg)
 {

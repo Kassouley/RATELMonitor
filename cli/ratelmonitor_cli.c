@@ -54,6 +54,8 @@ static int run_terminal(uint64_t interval_ms)
         return EXIT_SUCCESS;
     }
 
+    printf("Monitoring %zu GPU(s) with an interval of %" PRIu64 " ms.\n", gpu_count, interval_ms);
+
     ratelmonitor_sampling_context_t ctx = {0};
 
     status = ratelmonitor_sampling_init(&ctx, gpus, gpu_count, interval_ms, callback, &ctx,

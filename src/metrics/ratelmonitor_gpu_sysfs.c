@@ -28,6 +28,21 @@ ratelmonitor_status_t ratelmonitor_open_gpu_sysfs(ratelmonitor_gpu_sysfs_t* gpu_
     return RATELMONITOR_STATUS_SUCCESS;
 }
 
+
+ratelmonitor_status_t ratelmonitor_open_gpu_sysfs_2(ratelmonitor_gpu_sysfs_t* gpu_sysfs, const char *sysfs_path)
+{
+    gpu_sysfs->ready = false;
+    if (gpu_sysfs == NULL || sysfs_path == NULL)
+        return RATELMONITOR_STATUS_INVALID_PTR;
+
+    int fd = open(sysfs_path, O_RDONLY | O_CLOEXEC);
+    if (fd < 0) return RATELMONITOR_STATUS_OPEN_FAILED;
+
+    gpu_sysfs->fd = fd;
+    gpu_sysfs->ready = true;
+    return RATELMONITOR_STATUS_SUCCESS;
+}
+
 ratelmonitor_status_t ratelmonitor_close_gpu_sysfs(ratelmonitor_gpu_sysfs_t *gpu_sysfs)
 {
     if (gpu_sysfs == NULL)

@@ -25,7 +25,7 @@ typedef struct ratelmonitor_sample_s {
 typedef struct ratelmonitor_sampling_context_s {
     bool sampling_active;
     uint64_t interval_ms;
-    void (*callback)(ratelmonitor_sample_t*, void*);
+    void (*callback)(ratelmonitor_sample_t*, size_t, void*);
     void* user_data;
     ratelmonitor_gpu_t* gpus;
     size_t gpu_count;
@@ -37,7 +37,7 @@ typedef struct ratelmonitor_sampling_context_s {
 ratelmonitor_status_t ratelmonitor_sampling_init(ratelmonitor_sampling_context_t* ctx, 
             ratelmonitor_gpu_t* gpus, size_t gpu_count,
             uint64_t interval_ms,
-            void (*callback)(ratelmonitor_sample_t*, void*), void* user_data,
+            void (*callback)(ratelmonitor_sample_t*, size_t, void*), void* user_data,
             bool enabled_sampling_types[RATELMONITOR_SAMPLING_TYPE_COUNT]);
 ratelmonitor_status_t ratelmonitor_sampling_loop(ratelmonitor_sampling_context_t* ctx, bool (*cb)(ratelmonitor_sampling_context_t* ctx));
 ratelmonitor_status_t ratelmonitor_sample_once(ratelmonitor_sampling_context_t* ctx);

@@ -81,7 +81,7 @@ ratelmonitor_status_t ratelmonitor_sample_once(ratelmonitor_sampling_context_t* 
         }
 
         if (ctx->callback != NULL) {
-            ctx->callback(&sample, ctx->user_data);
+            ctx->callback(&sample, i, ctx->user_data);
         }
     }
     return status;
@@ -117,7 +117,7 @@ ratelmonitor_status_t ratelmonitor_sampling_loop(ratelmonitor_sampling_context_t
 ratelmonitor_status_t ratelmonitor_sampling_init(ratelmonitor_sampling_context_t* ctx, 
             ratelmonitor_gpu_t* gpus, size_t gpu_count,
             uint64_t interval_ms,
-            void (*callback)(ratelmonitor_sample_t*, void*), void* user_data,
+            void (*callback)(ratelmonitor_sample_t*, size_t, void*), void* user_data,
             bool enabled_sampling_types[RATELMONITOR_SAMPLING_TYPE_COUNT])
 {
     if (ctx == NULL || gpus == NULL) {

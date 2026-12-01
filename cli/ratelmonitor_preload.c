@@ -23,8 +23,9 @@ static bool worker_should_stop(ratelmonitor_sampling_context_t *ctx)
     return atomic_load(&worker_stopped);
 }
 
-static void write_sample(ratelmonitor_sample_t *sample, void *user_data)
+static void write_sample(ratelmonitor_sample_t *sample, size_t index, void *user_data)
 {
+    (void)index;
     FILE *csv = (FILE *) user_data;
     if (sample == NULL || sample->gpu == NULL || csv == NULL)
         return;

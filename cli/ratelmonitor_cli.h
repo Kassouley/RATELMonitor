@@ -141,8 +141,9 @@ static void print_power_row(
 }
 
 /* Main sampling callback. */
-static void callback(ratelmonitor_sample_t *sample, void *user_data)
+static void callback(ratelmonitor_sample_t *sample, size_t idx, void *user_data)
 {
+    (void)idx; // Unused parameter
     ratelmonitor_sampling_context_t *ctx = user_data;
 
     if (sample == NULL || ctx == NULL ||

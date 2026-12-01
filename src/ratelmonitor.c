@@ -60,9 +60,6 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
     ratelmonitor_gpu_list_t *list = arg;
     char *canonical_device;
 
-    uint8_t buffer[4096];
-    size_t read = 0;
-
     if(!ratelmonitor_is_card_name(d_name)) {
         return RATELMONITOR_STATUS_CONTINUE;
     }
@@ -100,12 +97,6 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
         fprintf(stderr, "warning: cannot open vram_used for %s\n", d_name);
     });
 
-
-    CALL_TRY(ratelmonitor_gpu_sysfs_orc(gpu.device_path, "mem_info_vram_total", buffer, &read), {
-        fprintf(stderr, "warning: cannot read vram total for %s\n", d_name);
-    });
-
-
     CALL_TRY(ratelmonitor_open_power_usage(&gpu.power_avg, gpu.device_path), {
         fprintf(stderr, "warning: cannot open power usage for %s\n", d_name);
     });
@@ -124,7 +115,7 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
         close_gpu_resources(&gpu);
     });
 
-    return RATELMONITOR_STATUS_SUCCESS;
+    return RATELMONITOR_STATUS_CONTINUE;
 }
 
 ratelmonitor_status_t ratelmonitor_discover_gpus(ratelmonitor_gpu_t **gpus, size_t *count)

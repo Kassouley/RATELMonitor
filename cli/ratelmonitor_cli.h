@@ -154,7 +154,7 @@ static void callback(ratelmonitor_sample_t *sample, size_t idx, void *user_data)
 
     if (sample->gpu_index == 0) {
         print_dashboard_header();
-        printf("Press 'Enter' to quit...\n");
+        printf("Press 'Enter' to quit...\n\n");
     }
 
     const ratelmonitor_gpu_t *gpu = sample->gpu;

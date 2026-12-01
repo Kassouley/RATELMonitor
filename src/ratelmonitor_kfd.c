@@ -7,6 +7,10 @@
 
 #include "ratelmonitor_utils.h"
 #include "ratelmonitor_kfd.h"
+#include "ratelmonitor_drm.h"
+
+// TODO 01/12/2026: Optimize the property reading because currently it reads the entire file for each property, which is inefficient. 
+// Consider reading the file once and caching the properties for subsequent reads.
 
 ratelmonitor_status_t ratelmonitor_read_kfd_property(const char *properties_path, const char *property_name, uint64_t *out)
 {
@@ -63,6 +67,7 @@ ratelmonitor_status_t ratelmonitor_read_kfd_domain(const char *properties_path, 
 
 struct kfd_search_arg_t {
     uint32_t location_id;
+    uint32_t domain;
     uint32_t *node_id;
 };
 
@@ -78,6 +83,7 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
         
     struct kfd_search_arg_t *search = (struct kfd_search_arg_t *) arg;
     uint32_t location_id = search->location_id;
+    uint32_t domain = search->domain;
 
     char properties_path[PATH_MAX];
     char node_path[PATH_MAX];
@@ -86,7 +92,9 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
 
     uint32_t candidate_location;
     if (ratelmonitor_read_kfd_location_id(properties_path, &candidate_location) == RATELMONITOR_STATUS_SUCCESS
-        && candidate_location == location_id) 
+        && candidate_location == location_id
+        && ratelmonitor_read_kfd_domain(properties_path, &domain) == RATELMONITOR_STATUS_SUCCESS
+        && domain == search->domain) 
     {
         *search->node_id = candidate_node;
         return RATELMONITOR_STATUS_SUCCESS;
@@ -94,12 +102,16 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
     return RATELMONITOR_STATUS_NOT_FOUND;
 }
 
-ratelmonitor_status_t ratelmonitor_find_kfd_node_id_by_location_id(uint32_t location_id, uint32_t *node_id)
+ratelmonitor_status_t ratelmonitor_find_kfd_node_id_by_dbdf(ratelmonitor_dbdf_t *dbdf, uint32_t *node_id)
 {
     if (node_id == NULL)
         return RATELMONITOR_STATUS_INVALID_PTR;
+
+    uint32_t location_id = ratelmonitor_get_location_id_from_dbdf(dbdf);
+
     struct kfd_search_arg_t arg = {
         .location_id = location_id,
+        .domain = dbdf->domain,
         .node_id = node_id
     };
     return for_each_entry_in_dir(KFD_NODES_PATH, DT_DIR, for_each_callback, &arg);

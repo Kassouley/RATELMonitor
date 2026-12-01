@@ -80,8 +80,7 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
     free(canonical_device);
 
 
-    uint32_t location_id = ratelmonitor_get_location_id_from_dbdf(&gpu.dbdf);
-    CALL_STOP(ratelmonitor_find_kfd_node_id_by_location_id(location_id, &gpu.node_id), {});
+    CALL_STOP(ratelmonitor_find_kfd_node_id_by_dbdf(&gpu.dbdf, &gpu.node_id), {});
 
     CALL_STOP(ratelmonitor_get_kfd_node_path(gpu.node_id, gpu.kdf_path), {});
 

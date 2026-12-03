@@ -48,6 +48,9 @@ ratelmonitor_status_t ratelmonitor_close_gpu_sysfs(ratelmonitor_gpu_sysfs_t *gpu
     if (gpu_sysfs == NULL)
         return RATELMONITOR_STATUS_INVALID_PTR;
 
+    if (!gpu_sysfs->ready)
+        return RATELMONITOR_STATUS_SUCCESS;
+        
     int fd = gpu_sysfs->fd;
     gpu_sysfs->ready = false;
     gpu_sysfs->fd = -1;

@@ -89,9 +89,10 @@ static ratelmonitor_status_t for_each_callback(const char *d_name, void *arg)
 
     CALL_STOP(ratelmonitor_get_kfd_node_path(gpu.node_id, gpu.kdf_path), {});
 
-    CALL_TRY(ratelmonitor_open_gpu_metrics(&gpu.gpu_metrics, gpu.device_path), {
-        fprintf(stderr, "warning: cannot open gpu_metrics for %s\n", d_name);
-    });
+    // Commented out because gpu_metrics is not fully implemented yet for all GPUs, and it may cause issues. Uncomment when ready.
+    // CALL_TRY(ratelmonitor_open_gpu_metrics(&gpu.gpu_metrics, gpu.device_path), {
+    //     fprintf(stderr, "warning: cannot open gpu_metrics for %s\n", d_name);
+    // });
 
     CALL_TRY(ratelmonitor_open_gpu_sysfs(&gpu.gpu_usage, gpu.device_path, "gpu_busy_percent"), {
         fprintf(stderr, "warning: cannot open gpu_usage for %s\n", d_name);

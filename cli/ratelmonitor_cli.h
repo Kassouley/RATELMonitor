@@ -73,23 +73,6 @@ static void print_gpu_header(const ratelmonitor_gpu_t *gpu)
            COLOR_BLUE, COLOR_RESET);
 }
 
-/* Render a generic utilization row. */
-// static void print_usage_row(
-//     const char *label,
-//     double percentage,
-//     int bar_percentage)
-// {
-//     const char *color = get_usage_color(bar_percentage);
-
-//     printf("%s|%s  %-12s", COLOR_BLUE, COLOR_RESET, label);
-//     print_progress_bar(bar_percentage, color);
-
-//     printf(" %5.1f%%%s %s|%s\n",
-//            percentage,
-//            COLOR_BLUE,
-//            "", /* Reserved for row-specific spacing. */
-//            COLOR_RESET);
-// }
 
 /* Render a GPU usage row. */
 static void print_gpu_usage_row(int usage)
@@ -108,35 +91,52 @@ static void print_gpu_usage_row(int usage)
 
 /* Render a VRAM usage row. */
 static void print_vram_row(
-    double percentage,
-    int bar_percentage,
-    double used_gib,
-    double total_gib)
+    uint64_t vram_total,
+    int64_t gpu_vram_used)
 {
+    if (gpu_vram_used < 0) return;
+
+    double vram_used_gib = (double)gpu_vram_used / (1024.0 * 1024.0 * 1024.0);
+
+    double vram_total_gib = (double)vram_total / (1024.0 * 1024.0 * 1024.0);
+
+    double vram_usage_percent = vram_total != 0
+        ? (double)gpu_vram_used * 100.0 / (double)vram_total
+        : 0.0;
+
+    int vram_bar = clamp_percent(vram_usage_percent);
+
+
     printf("%s|%s  VRAM        ",
            COLOR_BLUE, COLOR_RESET);
 
-    print_progress_bar(bar_percentage, get_usage_color(bar_percentage));
+    print_progress_bar(vram_bar, get_usage_color(vram_bar));
 
     printf(" %5.1f%%  %6.2f / %6.2f GiB%s   |%s\n",
-           percentage, used_gib, total_gib,
+           vram_usage_percent, vram_used_gib, vram_total_gib,
            COLOR_BLUE, COLOR_RESET);
 }
 
 /* Render a power usage row. */
 static void print_power_row(
-    double percentage,
-    int bar_percentage,
-    uint64_t used_watts,
-    uint64_t total_watts)
+    uint64_t power_cap,
+    int64_t  gpu_power_watts)
 {
+    if (gpu_power_watts < 0) return;
+
+    double power_usage_percent = power_cap != 0
+        ? (double)gpu_power_watts * 100.0 / (double)power_cap
+        : 0.0;
+
+    int power_bar = clamp_percent(power_usage_percent);
+
     printf("%s|%s  Power       ",
            COLOR_BLUE, COLOR_RESET);
 
-    print_progress_bar(bar_percentage, get_usage_color(bar_percentage));
+    print_progress_bar(power_bar, get_usage_color(power_bar));
 
-    printf(" %5.1f%%  %6lu / %6lu W%s     |%s\n",
-           percentage, used_watts, total_watts,
+    printf(" %5.1f%%  %6ld / %6ld W%s     |%s\n",
+           power_usage_percent, gpu_power_watts, power_cap,
            COLOR_BLUE, COLOR_RESET);
 }
 
@@ -159,38 +159,15 @@ static void callback(ratelmonitor_sample_t *sample, size_t idx, void *user_data)
 
     const ratelmonitor_gpu_t *gpu = sample->gpu;
 
-    uint64_t vram_used = sample->gpu_vram_used > 0
-                       ? (uint64_t)sample->gpu_vram_used
-                       : 0;
-
-    double vram_used_gib =
-        (double)vram_used / (1024.0 * 1024.0 * 1024.0);
-
-    double vram_total_gib =
-        (double)gpu->vram_total / (1024.0 * 1024.0 * 1024.0);
-
-    double vram_usage_percent = gpu->vram_total != 0
-        ? (double)vram_used * 100.0 / (double)gpu->vram_total
-        : 0.0;
-
-    double power_usage_percent = gpu->power_cap != 0
-        ? (double)sample->gpu_power_watts * 100.0 / (double)gpu->power_cap
-        : 0.0;
-
-    int usage_bar = clamp_percent(sample->gpu_usage_percent);
-    int vram_bar = clamp_percent(vram_usage_percent);
-    int power_bar = clamp_percent(power_usage_percent);
-
     print_gpu_header(gpu);
 
-    print_gpu_usage_row(usage_bar);
+    print_gpu_usage_row(sample->gpu_usage_percent);
 
-    print_vram_row(vram_usage_percent, vram_bar, vram_used_gib, vram_total_gib);
+    print_vram_row(gpu->vram_total, sample->gpu_vram_used);
 
-    print_power_row(power_usage_percent, power_bar, (uint64_t)sample->gpu_power_watts, (uint64_t)gpu->power_cap);
+    print_power_row(gpu->power_cap, sample->gpu_power_watts);
 
-    printf("%s+-----------------------------------------------------------------------+%s\n\n",
-           COLOR_BLUE, COLOR_RESET);
+    printf("%s+-----------------------------------------------------------------------+%s\n\n", COLOR_BLUE, COLOR_RESET);
 
     fflush(stdout);
 }
